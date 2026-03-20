@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심연의 지하실 금고</title>
+    <style>
+        /* 기괴하고 공포스러운 폰트 불러오기 (Creepster, Nosifer, Special Elite) */
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Nosifer&family=Special+Elite&display=swap');
+
+        body {
+            /* 피 냄새가 날 것 같은 어둡고 붉은 지하실 조명 */
+            background-color: #030000;
+            background-image: radial-gradient(circle at center, #2a0505 0%, #000000 80%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Special Elite', monospace;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 배경에 흩뿌려진 기괴한 글씨와 룬 문자들 */
+        .creepy-bg-text {
+            position: absolute;
+            color: rgba(139, 0, 0, 0.15); /* 희미한 핏빛 */
+            font-family: 'Nosifer', cursive;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .text1 { top: 10%; left: 5%; font-size: 40px; transform: rotate(-15deg); }
+        .text2 { bottom: 15%; right: 10%; font-size: 60px; transform: rotate(10deg); color: rgba(100, 0, 0, 0.2); }
+        .text3 { top: 40%; right: 5%; font-size: 80px; font-family: 'Creepster', cursive; transform: rotate(90deg); }
+        .text4 { bottom: 5%; left: 20%; font-size: 30px; }
+
+        /* 화면 전체의 불안정한 깜빡임 (번개 또는 깜빡이는 형광등 효과) */
+        .flicker-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            pointer-events: none;
+            z-index: 100;
+            animation: roomFlicker 6s infinite;
+        }
+
+        @keyframes roomFlicker {
+            0%, 100% { opacity: 0; }
+            5% { opacity: 0.8; }
+            7% { opacity: 0; }
+            50% { opacity: 0; }
+            51% { opacity: 0.5; }
+            53% { opacity: 0; }
+        }
+
+        /* 3D 원근감 설정 */
+        .scene {
+            perspective: 2500px;
+            width: 420px;
+            height: 580px;
+            z-index: 10;
+        }
+
+        /* 금고 전체 컨테이너 */
+        .safe-box {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 0 150px rgba(0,0,0,1);
+        }
+
+        /* 금고 내부 - 핏빛 심연 */
+        .safe-inside {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #0a0000; 
+            background-image: radial-gradient(circle, #3a0000, #000000); 
+            border: 20px solid #111;
+            box-sizing: border-box;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            box-shadow: inset 0 0 80px rgba(0,0,0,1); 
+            z-index: 1; 
+            transform: translateZ(-30px); 
+        }
+
+        .safe-inside h2 {
+            color: #ff0000;
+            font-family: 'Nosifer', cursive; /* 피가 흘러내리는 듯한 폰트 */
+            margin: 0 0 20px 0;
+            font-size: 28px;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
+        }
+
+        .safe-inside p {
+            color: #888;
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 1.6;
+            font-family: 'Creepster', cursive;
+        }
+
+        /* 3D 금고 문 조립체 */
+        .safe-door-assembly {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            transform-origin: left center; 
+            transition: transform 3s cubic-bezier(0.3, 0, 0.1, 1); /* 더 소름 끼치게 삐걱이며 열리는 속도 */
+            transform-style: preserve-3d; 
+            z-index: 10;
+        }
+
+        .safe-door-assembly.open {
+            transform: rotateY(-135deg);
+        }
+
+        /* 경첩 */
+        .safe-door-assembly::before, .safe-door-assembly::after {
+            content: '';
+            position: absolute;
+            left: -25px;
+            width: 25px;
+            height: 60px;
+            background-color: #0d0d0d;
+            border-radius: 5px;
+            z-index: 30;
+            box-shadow: inset 0 0 15px rgba(0,0,0,1), 5px 5px 10px rgba(0,0,0,0.8);
+        }
+        .safe-door-assembly::before { top: 80px; }
+        .safe-door-assembly::after { bottom: 80px; }
+
+        /* 문의 각 면 설정 */
+        .door-face {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            box-sizing: border-box;
+            border-radius: 10px;
+            border: 15px solid #0f0f0f;
+            backface-visibility: hidden; 
+        }
+
+        /* 거칠고 심하게 녹슨 문의 앞면 */
+        .door-front {
+            background-color: #1a1a1a; 
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(0,0,0,0.5) 2px, rgba(0,0,0,0.5) 4px),
+                radial-gradient(circle at 30% 30%, #2c1a1a, #111 70%); /* 녹슬고 피 묻은 질감 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 20px 20px 50px rgba(0,0,0,1), inset 0 0 50px rgba(0,0,0,0.8); 
+            transform: translateZ(25px); 
+        }
+
+        /* 문의 뒷면 */
+        .door-back {
+            background-color: #111;
+            background-image: linear-gradient(145deg, #111, #000);
+            transform: rotateY(180deg) translateZ(25px); 
+            box-shadow: inset 0 0 50px rgba(0,0,0,1);
+        }
+
+        /* 문의 옆면들 (두께 50px로 증가) */
+        .door-face.side {
+            background-color: #111;
+            background-image: linear-gradient(145deg, #0a0a0a, #1a1a1a);
+            border: 5px solid #050505;
+        }
+        .door-top    { height: 50px; transform: rotateX( 90deg) translateZ( 25px); }
+        .door-bottom { height: 50px; transform: rotateX(-90deg) translateZ( 555px); }
+        .door-left   { width: 50px;  transform: rotateY(-90deg) translateZ( 25px); }
+        .door-right  { width: 50px;  transform: rotateY( 90deg) translateZ( 395px); }
+
+        /* 기괴하게 오작동하는 화면 표시창 */
+        .display {
+            width: 85%;
+            height: 90px;
+            background-color: #050000;
+            color: #220000; 
+            font-size: 38px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 60px;
+            border-radius: 5px;
+            border: 6px inset #0a0000;
+            letter-spacing: 12px;
+            font-family: 'Creepster', cursive; 
+            box-shadow: 0 0 20px rgba(0, 0, 0, 1), inset 0 0 15px rgba(255,0,0,0.1);
+        }
+
+        /* 매우 불안정한 표시창 불빛 */
+        @keyframes erraticFlicker {
+            0%, 100% { color: #220000; text-shadow: none; }
+            10% { color: #ff0000; text-shadow: 0 0 15px #ff0000; }
+            15% { color: #220000; text-shadow: none; }
+            18% { color: #ff0000; text-shadow: 0 0 15px #ff0000; }
+            20% { color: #220000; text-shadow: none; }
+            60% { color: #ff0000; text-shadow: 0 0 20px #ff0000; }
+            65% { color: #880000; text-shadow: 0 0 5px #ff0000; }
+        }
+
+        .display.active {
+            animation: erraticFlicker 2s infinite;
+            color: #ff0000; 
+        }
+
+        .display.error {
+            color: #ff0000 !important;
+            text-shadow: 0 0 25px #ff0000 !important;
+            font-family: 'Nosifer', cursive;
+            font-size: 26px; /* 폰트가 커서 에러 시 크기 조절 */
+        }
+
+        /* 낡고 피 묻은 키패드 */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 50px;
+            width: 85%;
+        }
+
+        .keypad button {
+            background-color: #1a1a1a; 
+            background-image: linear-gradient(145deg, #222, #111);
+            border: 3px solid #050505;
+            border-radius: 10px; 
+            padding: 20px 0;
+            font-size: 28px;
+            font-family: 'Creepster', cursive; 
+            color: #555;
+            cursor: pointer;
+            box-shadow: 5px 5px 15px rgba(0,0,0,1), inset 2px 2px 5px rgba(255,255,255,0.05);
+            transition: all 0.1s;
+        }
+
+        .keypad button:active {
+            background-image: linear-gradient(145deg, #111, #222);
+            transform: translateY(5px) translateX(2px); 
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+            color: #8B0000; /* 누를 때 붉게 변함 */
+        }
+
+        .btn-clear { background-color: #330000 !important; color: #770000 !important; border-color: #110000 !important; }
+        .btn-enter { background-color: #002200 !important; color: #005500 !important; border-color: #001100 !important; }
+
+        /* 발작을 일으키는 듯한 심한 흔들림 */
+        @keyframes seizure_shake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-10px, -5px) rotate(-2deg); }
+            20% { transform: translate(15px, 5px) rotate(3deg); }
+            30% { transform: translate(-15px, 10px) rotate(-3deg); }
+            40% { transform: translate(10px, -10px) rotate(2deg); }
+            50% { transform: translate(-10px, 5px) rotate(-1deg); }
+            60% { transform: translate(15px, -5px) rotate(3deg); }
+            70% { transform: translate(-15px, 0px) rotate(-2deg); }
+            80% { transform: translate(10px, 10px) rotate(2deg); }
+            90% { transform: translate(-5px, -10px) rotate(-1deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .shake { animation: seizure_shake 0.7s; }
+
+        /* 리셋 버튼 */
+        #reset-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background-color: #000;
+            border: 1px solid #330000;
+            padding: 10px 15px;
+            color: #550000;
+            cursor: pointer;
+            font-family: 'Special Elite', monospace;
+            z-index: 200;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
+        #reset-btn:hover { opacity: 1; color: #ff0000; }
+
+    </style>
+</head>
+<body>
+
+    <div class="creepy-bg-text text1">GET OUT</div>
+    <div class="creepy-bg-text text2">HELP US</div>
+    <div class="creepy-bg-text text3">666</div>
+    <div class="creepy-bg-text text4">THEY ARE COMING...</div>
+
+    <div class="flicker-overlay"></div>
+
+    <div class="scene">
+        <div class="safe-box" id="safe-box">
+            
+            <div class="safe-inside">
+                <h2>RUN</h2>
+                <p>다음 힌트는...<br>당신 뒤에<br>있습니다.</p>
+            </div>
+
+            <div class="safe-door-assembly" id="door">
+                <div class="door-face door-front">
+                    <div class="display" id="display">----</div>
+                    <div class="keypad">
+                        <button onclick="inputNum(1)">1</button>
+                        <button onclick="inputNum(2)">2</button>
+                        <button onclick="inputNum(3)">3</button>
+                        <button onclick="inputNum(4)">4</button>
+                        <button onclick="inputNum(5)">5</button>
+                        <button onclick="inputNum(6)">6</button>
+                        <button onclick="inputNum(7)">7</button>
+                        <button onclick="inputNum(8)">8</button>
+                        <button onclick="inputNum(9)">9</button>
+                        <button onclick="clearDisplay()" class="btn-clear">C</button>
+                        <button onclick="inputNum(0)">0</button>
+                        <button onclick="checkPassword()" class="btn-enter">E</button>
+                    </div>
+                </div>
+                <div class="door-face door-back"></div>
+                <div class="door-face side door-top"></div>
+                <div class="door-face side door-bottom"></div>
+                <div class="door-face side door-left"></div>
+                <div class="door-face side door-right"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <button id="reset-btn" onclick="resetSafe()">초기화</button>
+
+    <script>
+        const CORRECT_PASSWORD = "6666"; 
+        
+        let currentInput = "";
+        const displayElement = document.getElementById("display");
+        const doorElement = document.getElementById("door");
+        const safeBoxElement = document.getElementById("safe-box");
+
+        function inputNum(num) {
+            if (currentInput.length < 4) {
+                currentInput += num;
+                displayElement.classList.add("active"); 
+                updateDisplay();
+            }
+        }
+
+        function clearDisplay() {
+            currentInput = "";
+            displayElement.classList.remove("error", "active");
+            displayElement.innerText = "----";
+            displayElement.style.color = ""; /* 정답 후 남은 색상 초기화 */
+        }
+
+        function updateDisplay() {
+            let displayText = "";
+            for (let i = 0; i < currentInput.length; i++) {
+                displayText += "*";
+            }
+            while (displayText.length < 4) {
+                displayText += "-";
+            }
+            displayElement.innerText = displayText;
+        }
+
+        function checkPassword() {
+            if (currentInput.length < 4) return;
+
+            if (currentInput === CORRECT_PASSWORD) {
+                displayElement.innerText = "OPEN"; 
+                displayElement.style.color = "#ff0000";
+                displayElement.style.textShadow = "0 0 20px #ff0000";
+                doorElement.classList.add("open");
+            } else {
+                displayElement.innerText = "DIE"; /* 오답 시 섬뜩한 단어 */
+                displayElement.classList.add("error");
+                safeBoxElement.classList.add("shake"); 
+
+                setTimeout(() => {
+                    safeBoxElement.classList.remove("shake");
+                    clearDisplay();
+                }, 800);
+            }
+        }
+
+        function resetSafe() {
+            doorElement.classList.remove("open");
+            setTimeout(clearDisplay, 500); // 문이 닫히기 시작할 때 쯤 화면 초기화
+        }
+    </script>
+
+</body>
+</html>
